@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.epos.reader.tests">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
+    <application android:label="Эпос · Проверки" android:allowBackup="false">
+        <provider android:name=".TransferProvider" android:authorities="ru.epos.reader.tests.fixture"
+            android:exported="true" android:grantUriPermissions="true" />
+    </application>
+    <instrumentation android:name=".ReaderTest" android:targetPackage="ru.epos.reader"/>
+</manifest>

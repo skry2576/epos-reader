@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#fdfcf8">
+  <meta name="color-scheme" content="light dark">
+  <title>Эпос — библиотека</title>
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/views/reader.css">
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="preload" as="font" href="/assets/onest-cyrillic-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="/assets/lora-cyrillic-wght-normal.woff2" type="font/woff2" crossorigin>
+</head>
+<body>
+  <div class="device">
+    <div id="screen">
+      <div class="status" aria-hidden="true">
+        <time id="clock"></time><i class="camera"></i>
+        <svg viewBox="0 0 56 14" fill="currentColor"><path d="M0 4Q8-2 16 4L8 13Z M18 13l12-12v12Z"/><rect x="36" y="2.25" width="17" height="10" rx="2.3" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="37.5" y="3.8" width="12.6" height="7" rx="1"/><rect x="54.4" y="5.3" width="1.4" height="4" rx=".7"/></svg>
+      </div>
+      <main tabindex="-1" id="main"><div class="boot">Эпос</div></main>
+      <nav id="tabs" aria-label="Разделы"></nav>
+      <div class="gesture" aria-hidden="true"></div>
+      <div id="overlay"></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <input type="file" id="transfer-shared" accept="application/x-epos-share" multiple hidden>
+      <input type="file" id="transfer-files" multiple hidden>
+      <input type="file" id="transfer-folder" multiple hidden>
+      <input type="file" id="transfer-list" accept=".bak,.csv,.tsv,.json,.zip" multiple hidden>
+      <input type="file" id="transfer-attach" hidden>
+      <input type="file" id="upload" accept=".epub,.fb2,.txt,.pdf,.mobi,.azw3,.azw,.prc,.zip,.torrent,.djvu,.djv,.cbz,.rtf,.html,.htm,.xhtml,.md,.markdown,.docx,.odt,.text" hidden>
+    </div>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

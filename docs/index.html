@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Эпос — читалка для Android</title>
+  <meta name="description" content="Найдите нужное издание, перенесите библиотеку и читайте без сети. Попробуйте Эпос прямо на странице и скачайте APK для Android.">
+  <meta name="theme-color" content="#faf8f3">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="Эпос — читалка для Android">
+  <meta property="og:description" content="Поиск книг и серий, перенос закладок и чтение без сети.">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="assets/lora-cyrillic-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="assets/onest-cyrillic-wght-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="sample.js" defer></script>
+</head>
+<body id="top">
+  <svg class="defs" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14.2A9.1 9.1 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M6 3.5h12v17L12 16l-6 4.5Z"/></symbol>
+  </svg>
+  <header class="wrap nav">
+    <a href="#top" class="brand"><img src="assets/mark.svg" width="34" height="34" alt="">Эпос</a>
+    <nav aria-label="Разделы страницы">
+      <a href="#features">Возможности</a>
+      <a href="#move">Перенос</a>
+      <a href="#install">Установка</a>
+    </nav>
+    <a class="source" href="https://github.com/skry2576/epos-reader">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div class="intro">
+        <p class="kicker">Читалка для Android</p>
+        <h1>Своя библиотека<br><em>в кармане</em></h1>
+        <p class="lead">Находите книги по паре слов, читайте серии по порядку и возвращайтесь к нужной странице даже без интернета.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/skry2576/epos-reader/releases/download/v1.7.0/Epos-1.7.0.apk"><svg aria-hidden="true"><use href="#down"/></svg>Скачать APK</a>
+          <a class="more" href="#features">Возможности <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <p class="meta">Версия 1.7.0 <span>·</span> 83 МБ <span>·</span> Android 8.0+</p>
+      </div>
+      <figure class="demo" aria-label="Пример чтения">
+        <div class="phone" id="reader" role="group" aria-label="Пробный фрагмент">
+          <div class="reader-head">
+            <strong>Северный причал</strong>
+            <button id="theme" aria-label="Ночной режим" aria-pressed="false" title="Ночной режим"><svg aria-hidden="true"><use href="#moon"/></svg></button>
+            <button id="mark" aria-label="Закладка" aria-pressed="false" title="Заложить страницу"><svg aria-hidden="true"><use href="#pin"/></svg></button>
+          </div>
+          <div class="window" id="window" tabindex="0" aria-label="Текст. Листайте стрелками влево и вправо">
+            <article id="chapter">
+              <h2>Глава первая</h2>
+              <p>Поезд пришёл к морю рано утром. В окне мелькнул край вокзальной крыши, и сразу за ней открылась бухта.</p>
+              <p>На дальнем конце причала стоял старый синий катер. Вера узнала его по белой полосе на борту. Полосу они с отцом красили сами, в последний день того длинного лета.</p>
+              <p>Она поставила чемодан на доски. Под ногами плеснула вода. Как и прежде, из открытой рубки доносился тихий голос диктора, который читал прогноз погоды для моряков.</p>
+              <p>— Вы к маяку? — спросил человек в выцветшей кепке.</p>
+              <p>Вера кивнула. Человек выключил радио, поднялся и протянул ей руку. Только тут она заметила, что он улыбается.</p>
+              <p>— А я всё думаю, узнаешь или придётся представляться.</p>
+              <p>Это был Мишка. Тот самый соседский мальчишка, который каждое лето обещал построить настоящий парусник и однажды чуть не уплыл на нём в открытое море.</p>
+              <p>Они вышли из гавани, когда над крышами зажглись первые солнечные блики. Город остался за кормой. На мысе, над белой стеной прибоя, медленно поднимался из тумана маяк.</p>
+              <p>Вера достала из кармана ключ. Вчера в поезде он казался ей маленьким и совершенно обыкновенным. Теперь на её ладони лежала целая связка воспоминаний.</p>
+              <p>— Дверь по-прежнему надо чуть приподнять, — сказал Мишка, даже не оборачиваясь.</p>
+              <p>Вера рассмеялась. Пожалуй, она и сама об этом помнила.</p>
+            </article>
+          </div>
+          <div class="controls">
+            <div class="progress">
+              <output id="count" aria-live="polite"></output>
+              <input type="range" id="seek" min="1" max="1" value="1" aria-label="Страница">
+              <button id="return" hidden>К закладке</button>
+            </div>
+            <div class="turn">
+              <button id="prev" aria-label="Предыдущая страница" disabled><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+              <button id="smaller" aria-label="Уменьшить текст">А−</button><output id="size" aria-live="polite">17</output><button id="larger" aria-label="Увеличить текст">А+</button>
+              <button id="next" aria-label="Следующая страница"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <figcaption>Попробуйте полистать и изменить шрифт</figcaption>
+      </figure>
+    </section>
+    <section class="wrap features" id="features" aria-labelledby="features-heading">
+      <h2 id="features-heading">От поиска до последней страницы</h2>
+      <div class="three">
+        <div><span>01</span><h3>Найдите издание</h3><p>Введите название, автора или ISBN. Эпос учитывает опечатки и раскладку. Русский язык выбран сразу. Если копий несколько, выберите нужную в карточке книги.</p></div>
+        <div><span>02</span><h3>Соберите серию</h3><p>Откройте список томов, чтобы узнать, с какой книги начать. Из списка можно перейти к следующей части или открыть ту, что уже лежит на полке.</p></div>
+        <div><span>03</span><h3>Читайте без сети</h3><p>Сохраните книгу на телефоне. Выберите фон, шрифт и интервал. Эпос пересчитает страницы под размер текста и запомнит место чтения.</p></div>
+      </div>
+    </section>
+    <section class="wrap help" id="move" aria-labelledby="help-heading">
+      <div><h2 id="help-heading">Свои книги <br>и закладки</h2><a class="more" href="https://github.com/skry2576/epos-reader/blob/main/GUIDE.md">Руководство <svg aria-hidden="true"><use href="#out"/></svg></a></div>
+      <div>
+        <details open><summary>Как перенести библиотеку?</summary>
+          <p>В «Библиотеке» нажмите «+» и выберите «Перенести библиотеку». Добавьте выгрузку или папку с книгами. Проверьте список и подтвердите перенос.</p>
+          <p>Эпос понимает резервные копии ReadEra, Moon+ Reader, данные KOReader, заметки PocketBook, таблицы и другие выгрузки. Если в них нет файлов, позиций или закладок, перенесутся только доступные сведения.</p></details>
+        <details><summary>Какие форматы открываются?</summary><p>EPUB, FB2, FB2.ZIP, MOBI, AZW, AZW3, PRC, PDF, DjVu, CBZ, DOCX, ODT, RTF, TXT, HTML, Markdown и ZIP. Нужен файл без пароля и DRM. У текстовых книг число страниц зависит от шрифта. В PDF и сканах сохраняется исходная нумерация.</p></details>
+        <details><summary>Где Эпос ищет книги?</summary><p>В приложении настроены 23 источника. Шесть ищут раздачи, двенадцать предлагают прямую загрузку, ещё пять помогают уточнить названия и описания. Среди библиотек есть Викитека, Флибуста и Project Gutenberg.</p><p>Доступность зависит от конкретного издания. Загружайте только те книги, на использование которых у вас есть права.</p></details>
+        <details><summary>Где хранятся мои данные?</summary><p>Книги, закладки и прогресс остаются на вашем устройстве. Учётная запись не требуется. При поиске приложение передаёт запрос внешним каталогам. Участники сети BitTorrent могут видеть IP-адрес и идентификатор раздачи.</p></details>
+      </div>
+    </section>
+    <section class="install" id="install">
+      <div class="wrap">
+        <div><h2>Установить Эпос</h2><p>Откройте APK на телефоне с Android 8.0 или новее. При обновлении сохраните прежнюю установку, чтобы не потерять полку и закладки.</p></div>
+        <div class="install-action">
+          <a class="button" href="https://github.com/skry2576/epos-reader/releases/download/v1.7.0/Epos-1.7.0.apk"><svg aria-hidden="true"><use href="#down"/></svg>Скачать APK</a>
+          <a class="more" href="https://github.com/skry2576/epos-reader/releases/tag/v1.7.0">О версии 1.7.0 и SHA-256 <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="#top" class="brand"><img src="assets/mark.svg" width="27" height="27" alt="">Эпос</a>
+    <a href="https://github.com/skry2576/epos-reader">Исходный код</a>
+    <a href="https://github.com/skry2576/epos-reader/issues/new">Сообщить об ошибке</a>
+  </footer>
+</body>
+</html>

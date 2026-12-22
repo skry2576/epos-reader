@@ -1,0 +1,12 @@
+{
+  "name": "Эпос — библиотека",
+  "short_name": "Эпос",
+  "lang": "ru",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#fdfcf9",
+  "background_color": "#fdfcf9",
+  "icons": [
+    {"src": "/assets/mark.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any"}
+  ]
+}

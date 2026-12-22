@@ -1,0 +1,80 @@
+# Эпос для Android
+
+`release/Epos-1.7.0.apk` — подписанная сборка для Android 8.0 и новее. Внутри есть `arm64-v8a`, `armeabi-v7a` и `x86_64`. Для чтения документов нужен актуальный Android System WebView. Приложение запрашивает два обычных разрешения, INTERNET и ACCESS_NETWORK_STATE.
+
+Для обновления установите 1.7.0 (versionCode 10) поверх версии 1.0.0–1.6.0. Подпись и имя пакета `ru.epos.reader` сохранены. Сервер использует прежнюю базу и порт в каталоге данных приложения. Удалять установленное приложение не нужно.
+
+В APK входит `server/forum-snapshot.json.gz` с заголовками раздач и названиями из открытых оглавлений. Для проверки ссылок нужен интернет. Вход в аккаунты форумов не используется. Выбор файла выполняется на устройстве. При скачивании через BitTorrent IP-адрес устройства и идентификатор раздачи могут видеть участники сети.
+
+## Что хранится на телефоне
+
+Встроенный Node.js запускается в процессе приложения. Интерфейс использует тот же сервер поиска, что и веб-версия. Сервер слушает только 127.0.0.1 на закреплённом за установкой порту. Для каждого процесса создаётся новый случайный ключ в HttpOnly cookie. Ключ не попадает в URL. Настройки, библиотека и прогресс живут в SQLite в закрытых данных приложения. Главы и оригиналы для чтения сохранены в IndexedDB. В APK входят только исходные модули, ресурсы и зависимости. В нём нет локальной базы разработчика, ключей сервисов и заранее добавленных книг.
+
+При скачивании на Android 10 и новее MediaStore создаёт копию в `Download/Эпос`. На Android 8 и 9 приложение открывает системный выбор места сохранения. Для импорта используется системный диалог документов. Если импортировать существующий файл, приложение сохранит его в своей библиотеке без дублирования в «Загрузках».
+
+## Перенос из другой читалки
+
+Откройте «Библиотека» → «+» → «Перенести библиотеку». [Инструкция и таблица поддерживаемых выгрузок](../GUIDE.md#перенос-библиотеки). Используется системный [выбор папки или файлов](https://developer.android.com/training/data-storage/shared/documents-files). Долгосрочные разрешения и доступ ко всему хранилищу не запрашиваются. Для больших коллекций выберите подпапку с не более чем 5 000 подходящих документов. Экран подтверждения позволяет выбрать до 1 000 записей.
+
+Приложение принимает через [меню «Поделиться»](https://developer.android.com/training/sharing/receive) текст и потоки документов `content://` в `ACTION_SEND` и `ACTION_SEND_MULTIPLE`. До подтверждения пользователя на полку ничего не добавляется. Встроенный сервер обновляет таблицы старой версии при запуске. Выгрузки SQLite читает отдельный Web Worker.
+
+## Сборка из корня проекта в Windows
+
+Нужны Node.js 24 и инструменты Android для Windows x64. Инструменты сборки находятся в `var/android-build`. На новом компьютере их можно подготовить командой `.\android\prepare.ps1` из каталога проекта. Для сборки APK эмулятор не требуется.
+
+```powershell
+npm.cmd ci --ignore-scripts --omit=optional
+npm.cmd test
+npm.cmd run android
+```
+
+Повторная сборка использует локальную пару `var/android-signing/epos.p12` и `var/android-signing/password`. Сохраните их вместе в защищённой резервной копии. Без прежнего ключа обновить установленный APK с сохранением данных не получится. Перед выпуском следующей версии увеличьте `versionCode` и `versionName` в `android/AndroidManifest.xml`.
+
+Скрипт запускает aapt2, javac, D8, clang, zipalign и apksigner. Финальная подпись проверяется автоматически. Для собственной установки инструментов можно задать `EPOS_JAVA_HOME`, `EPOS_ANDROID_SDK`, `EPOS_BUILD_TOOLS` (имя каталога), `EPOS_NDK` (папка `toolchains/llvm/prebuilt/windows-x86_64`) и `EPOS_NODE_MOBILE` (папка с `bin` и `LICENSE`).
+
+## Проверки в эмуляторе
+
+Режим `flibusta` использует сеть. На чистой полке или после проверки `resume` он находит «Капитанскую дочку» в общем поиске, выбирает издание Флибусты, скачивает его, открывает и перелистывает страницу. Режим `flibustaoffline` запускается после него при отключённой сети. Он проверяет, что открывается именно эта копия и восстанавливается место чтения. Перед повторной проверкой уже скачанной книги можно перелистнуть страницу в режиме `flibustaturn`. Наличие издания и доступность каталога могут меняться.
+
+Режим `pagination` проверяет сквозную нумерацию трёх глав, переходы по ползунку, сохранение места чтения и закладки при смене кегля, шрифта, интервала и высоты экрана. Режим `longbook` проверяет переход за тысячную страницу и закрытие книги во время пересчёта. Оба теста создают свои тексты на устройстве.
+
+Чтобы получить снимки, запустите `pagepreview` вместо `pagination` на тестовом устройстве с исходными настройками. Тест сохраняет только содержимое WebView в папку `files/qa` приложения и выводит пути к трём PNG.
+
+Тесты устанавливаются отдельным пакетом на одноразовое виртуальное устройство. Они не входят в релиз. Для теста импорта создаётся небольшой русский текст. Режим `sources` проверяет выдачу «Братьев Карамазовых» и «Лавы». Режим `timing` измеряет ответы всех шести источников на три запроса подряд. Каждая строка содержит идентификатор, время от начала запроса в миллисекундах и число результатов. Значение `failed` отмечает ошибку. Тест времени проверяет доставку всех статусов, а доступность ссылок проверяется в `sources` и `collection`.
+
+```powershell
+node android/build.mjs --test
+adb -s emulator-5572 install -r release/Epos-1.6.0.apk
+adb -s emulator-5572 install -r var/android-build/instrument/Tests.apk
+adb -s emulator-5572 shell am instrument -w -r -e mode import ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 install -r release/Epos-1.7.0.apk
+adb -s emulator-5572 shell am instrument -w -r -e mode resume ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode flibusta ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell cmd connectivity airplane-mode enable
+try {
+    Start-Sleep -Seconds 3
+    adb -s emulator-5572 shell am instrument -w -r -e mode flibustaoffline ru.epos.reader.tests/.ReaderTest
+} finally {
+    adb -s emulator-5572 shell cmd connectivity airplane-mode disable
+}
+adb -s emulator-5572 shell am instrument -w -r -e mode pagination ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode longbook ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode transfer ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode restored ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode mixed ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode share ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode discovery ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode collection ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode sources ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode timing ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode series ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode context ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode known ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode results ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode rapid ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode cached ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode download ru.epos.reader.tests/.ReaderTest
+adb -s emulator-5572 shell am instrument -w -r -e mode reopen ru.epos.reader.tests/.ReaderTest
+```
+
+Укажите серийный номер собственного эмулятора. Для проверки обновления установите предыдущую версию на чистое виртуальное устройство, запустите `import`, затем обновите APK без удаления данных. Если проверяется только текущая версия, сразу установите её. Тестовый поставщик документов создаёт примеры ReadEra, Moon+ Reader, LiveLib, PocketBook, CSV и TSV. Он подменяет ответ системного выбора и отдаёт файлы через ContentResolver. Режим `restored` проверяет переход к перенесённой цитате после `transfer`. Режим `mixed` объединяет несколько источников и проверяет обработку ошибки одного файла. Режим `share` проверяет получение данных и отмену без записи. Режимы `resume`, `cached` и `reopen` можно запускать с выключенной сетью. Режим `discovery` проверяет пустой поиск, подсказки, раскладку, опечатки и фильтр по авторам серии. Режим `collection` требует подключения к сети. Он проверяет выдачу файлов из сборника S.T.A.L.K.E.R., переход к следующей странице и поиск по части названия без загрузки книг. Режим `rapid` отправляет серию быстрых запросов и проверяет поиск цикла за пределами автономного справочника. Режим `context` проверяет поиск новых серий по номеру и части названия, выбор автора внутри межавторского цикла и различение одноимённых серии и тома. После него запустите `known` без сети, чтобы проверить подсказки и выбор тома по сохранённому каталогу. Режим `results` использует реальные ответы каталогов. Он проверяет выбор файла для конкретной части, порядок книг одного цикла и переход по подсказке о персонаже. Для него требуется сеть. Файлы книг в этом тесте не скачиваются. В конце успешной проверки появится `PASS` и название теста.

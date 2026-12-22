@@ -1,0 +1,28 @@
+{
+  "name": "epos-reader",
+  "version": "1.7.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/main.mjs",
+    "dev": "node --env-file-if-exists=.env --watch server/main.mjs",
+    "test": "node --test test/*.test.mjs",
+    "android": "node android/build.mjs"
+  },
+  "dependencies": {
+    "@lingo-reader/mobi-parser": "0.4.7",
+    "@xmldom/xmldom": "0.9.12",
+    "bencode": "4.0.1",
+    "bittorrent-protocol": "5.0.9",
+    "djvujs-dist": "0.5.4",
+    "esbuild-wasm": "0.28.2",
+    "ipaddr.js": "2.5.0",
+    "pdfjs-dist": "6.5.438",
+    "pngjs": "7.0.0",
+    "sql.js": "1.17.0",
+    "ut_metadata": "5.0.1"
+  }
+}
