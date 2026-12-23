@@ -620,11 +620,43 @@ public final class ReaderTest extends Instrumentation {
         results.append("\n").append(js("document.querySelector('#bookname').innerText"));
     }
 
+    private void notes() throws Exception {
+        if (mode.equals("updatenotesrefresh")) {
+            js("window.previousCheck=updateState().checked");
+            button("updates");
+            button("update-check");
+            until("latest release fetched","updateState().checked>previousCheck",35);
+            button("close");
+            until("menu closed","!document.querySelector('#update-details')",6);
+        }
+        js("window.originalUpdate=updateState()");
+        boolean available="true".equals(js("Boolean(originalUpdate.version)"));
+        if (available) {
+            until("visible preview on Home","document.querySelector('.update-preview')?.innerText.includes('Что нового')",6);
+            js("document.querySelector('#app-update .update-info').click()");
+        } else button("updates");
+        until("release notes in reader","originalUpdate.notes && document.querySelector('#update-details .release-notes li')"
+            + " && !document.querySelector('#update-details a, #update-details img')"
+            + " && document.querySelector('#update-details h3').innerText.includes(originalUpdate.version || originalUpdate.current)",8);
+        until("preview starts no transfer","updateState().phase===originalUpdate.phase && updateState().checked===originalUpdate.checked"
+            + " && !document.querySelector('#update-details progress') && !!document.querySelector('#update-details [data-act=update-install]')===!!originalUpdate.version",5);
+        until("text fits the sheet","document.fonts.status==='loaded' && document.querySelector('.sheet-body').scrollWidth<=document.querySelector('.sheet-body').clientWidth",6);
+        SystemClock.sleep(400);
+        if (mode.equals("updatenotesoffline")) {
+            button("update-check");
+            until("cached changes survive failed check","updateState().phase==='offline' && updateState().notes===originalUpdate.notes"
+                + " && document.querySelector('#update-details .release-notes li')",35);
+        } else captureReader(available?"update-before":"update-current");
+        button("close");
+        until("closed without downloading","!document.querySelector('#update-details') && !document.querySelector('#app-update progress')",6);
+    }
+
     private void updates() throws Exception {
         until("updates available from Home", "window.EposUpdates && document.querySelector('[data-act=updates]')",8);
         js("window.updateState=()=>JSON.parse(EposUpdates.state())");
         until("automatic check finished","!['idle','checking'].includes(updateState().phase)",32);
-        results.append("\n").append(js("updateState()"));
+        results.append("\n").append(js("(({current,version,phase,notes})=>({current,version,phase,description:notes?.length}))(updateState())"));
+        if (mode.startsWith("updatenotes")) { notes(); return; }
         if (mode.equals("updateoffline")) {
             button("updates");
             button("update-check");
@@ -680,9 +712,9 @@ public final class ReaderTest extends Instrumentation {
             if (mode.equals("import")) upload();
             else if (mode.equals("updaterules")) {
                 UpdateRules.run(getTargetContext());
-                results.append("\nOK version order, release assets, redirects, size and SHA-256");
+                results.append("\nOK descriptions, cache, version order, release assets, redirects, size and SHA-256");
             }
-            else if (mode.equals("updateavailable") || mode.equals("updatecurrent") || mode.equals("updateoffline") ||
+            else if (mode.startsWith("updatenotes") || mode.equals("updateavailable") || mode.equals("updatecurrent") || mode.equals("updateoffline") ||
                      mode.equals("updatedeny") || mode.equals("updatecancel") || mode.equals("updateprompt")) updates();
             else if (mode.equals("share")) sharedBooks();
             else if (mode.equals("mixed")) mixedTransfer();

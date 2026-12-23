@@ -1,9 +1,8 @@
-import {$,button,h,link} from '../lib/ui.js'
+import {$,button,h,icon} from '../lib/ui.js'
 
 const messages={
  checking:'Проверяю GitHub…',
  current:'У вас последняя версия',
- available:'Доступна новая версия',
  permission:'Разрешите установку из Эпоса в настройках Android.',
  verifying:'Проверяю файл и подпись…',
  installing:'Подтвердите обновление в окне Android.',
@@ -16,6 +15,36 @@ const messages={
  storage:'Недостаточно памяти. Освободите место и повторите.'
 }
 
+// Only the text of the release belongs in the reader. Never render remote HTML or links.
+function whatsNew(body,available){
+ const lines=typeof body==='string'?body.split(/\r\n?|\n/).map(line=>line.trim()):[]
+ let start=lines.findIndex(line=>/^#{1,2}\s+(?:что нового|изменения|what['’]s new)\s*$/i.test(line))
+ if(start<0&&/^# Эпос /.test(lines[0]))start=lines.findIndex(line=>/^##\s/.test(line))
+ const bullet=/^(?:[-*+•]|\d+[.)])\s+/
+ const content=[]
+ let list=false
+ for(const line of lines.slice(start+1)){
+   if(!line)continue
+   if(start>=0&&/^#{1,2}\s/.test(line))break
+   if(/^(?:#{1,3}\s+|\*\*)?(?:sha-?256|контрольн|установка|скачать apk|full changelog)/i.test(line))break
+   if(/^#\s+Эпос |^[-*_]{3,}$|^\[(?:Скачать|Установить)|^`?[0-9a-f]{64}`?$/i.test(line))continue
+   const item=bullet.test(line)
+   const text=line.replace(bullet,'').replace(/^#{1,6}\s+/,'')
+     .replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1')
+     .replace(/https?:\/\/\S+/gi,'').replace(/\*\*|__|`/g,'').trim()
+   if(!text)continue
+   if(list!==item)content.push(item?'<ul>':'</ul>')
+   list=item
+   content.push(item?'<li>'+h(text)+'</li>':'<p>'+h(text)+'</p>')
+ }
+ if(list)content.push('</ul>')
+ if(!content.length&&!available)return ''
+ return `<section class="release-notes" aria-labelledby="changes-title">
+   <h4 id="changes-title">Что нового</h4>
+   ${content.join('')||'<p>Для этой версии пока нет описания.</p>'}
+ </section>`
+}
+
 export function updateView(s,details=false){
  const {phase,version,current,bytes,percent,checked}=s
  if(!version&&!details)return ''
@@ -24,22 +53,23 @@ export function updateView(s,details=false){
  const message=downloading?'Загрузка · '+percent+'%':messages[phase]
  const size=version?' · '+Math.ceil(bytes/1000000)+' МБ':''
  const title=version?'Эпос '+h(version)+size:'Установлен Эпос '+h(current)
- const status=phase==='available'&&!details?'Доступно обновление':message
+ const status=phase==='available'?'Что нового'+icon('right',15):h(message||'')
  const progress=downloading?'<progress aria-label="Загрузка обновления" max="100" value="'+h(percent)+'"></progress>':''
  const primary=downloading?'<button data-act="update-cancel" class="'+(details?'secondary':'textlink')+'">Отменить</button>':
    version&&!busy?'<button data-act="update-install" class="'+(details?'primary':'update-now')+'">Обновить</button>':''
  if(!details)return `<div class="update-row">
-   <button data-act="updates" class="update-info"><strong>${title}</strong><span>${h(status||'')}</span>${progress}</button>${primary}
+   <button data-act="updates" class="update-info" aria-haspopup="dialog"><strong>${title}</strong><span class="${phase==='available'?'update-preview':''}">${status}</span>${progress}</button>${primary}
  </div>`
  const last=checked?new Date(checked).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):''
  return `<div class="update-description">
     <h3>${title}</h3>
-    <p role="status">${h(status||'Проверка доступна при подключении к интернету.')}</p>
+    <p role="status">${phase==='available'?'Сейчас у вас Эпос '+h(current):h(message||'Проверка доступна при подключении к интернету.')}</p>
     ${progress}
-    ${version?'<p>Сейчас у вас Эпос '+h(current)+'. '+link('https://github.com/skry2576/epos-reader/releases/tag/v'+version,'Что нового','accent')+'</p>':''}
-    ${primary}
+    ${downloading?primary:''}
+    ${whatsNew(s.notes,version)}
+    ${downloading?'':primary}
     ${busy?'':'<button class="'+(version?'secondary':'primary')+'" data-act="update-check">Проверить обновления</button>'}
-    <div class="update-note">Эпос проверяет GitHub при открытии раз в 6 часов. Загрузка начнётся только после нажатия «Обновить».${last?'<br>Последняя проверка — '+h(last):''}</div>
+    <div class="update-note">Эпос проверяет GitHub при открытии раз в 6 часов.${version&&!busy?' Загрузка начнётся только после нажатия «Обновить».':''}${last?'<br>Последняя проверка — '+h(last):''}</div>
  </div>`
 }
 

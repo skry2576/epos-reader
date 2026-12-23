@@ -1,4 +1,4 @@
-const VERSION='epos-v26'
+const VERSION='epos-v27'
 const shell=['/','/index.html','/app.webmanifest','/base.css','/views/reader.css','/app.js','/lib/rank.js','/lib/ui.js','/lib/store.js','/lib/export.js','/lib/fileimport.js','/lib/wikibooks.js','/views/search.js','/views/reader.js','/views/shelf.js','/assets/mark.svg',...['lora','onest'].flatMap(name=>['latin','cyrillic'].map(lang=>'/assets/'+name+'-'+lang+'-wght-normal.woff2'))]
 shell.push('/lib/library-db.js','/lib/reader-exports.js','/lib/reader-lua.js','/views/transfer.js','/lib/transfer.js','/lib/migrate.js','/data/series.js','/lib/series.js','/views/series.js','/lib/acquire.js','/lib/scan.js','/lib/pushdom.js','/lib/pdf.js','/lib/import.js','/lib/formats.js','/lib/zip.js','/lib/torrent.js','/lib/rtf.js','/lib/worker.js','/lib/decoder.js','/views/pages.js')
 shell.push('/lib/discovery.js','/lib/search-text.js','/lib/series-query.js','/data/classics.js','/data/subjects.js','/lib/pagination.js','/views/updates.js')

@@ -32,6 +32,7 @@ public final class AppUpdates {
         job -> new Thread(job, "epos-updates"));
     private MainActivity host;
     private GitHubRelease release;
+    private String notes = "";
     private Future<?> transfer;
     private int generation, percent, sessionId = -1;
     private String phase = "idle";
@@ -46,8 +47,7 @@ public final class AppUpdates {
         prefs = app.getSharedPreferences("app-updates", Context.MODE_PRIVATE);
         if (current.equals(prefs.getString("installed", ""))) {
             try {
-                GitHubRelease cached = GitHubRelease.restore(prefs.getString("release", ""));
-                if (cached.newerThan(current)) release = cached;
+                select(GitHubRelease.restore(prefs.getString("release", "")));
                 phase = release == null ? "current" : "available";
             } catch (GitHubRelease.Invalid ignored) {}
         } else prefs.edit().clear().putString("installed", current).apply();
@@ -56,6 +56,11 @@ public final class AppUpdates {
     }
 
     private File temporary() { return new File(app.getCacheDir(), "epos-update.apk"); }
+
+    private void select(GitHubRelease latest) {
+        release = latest.newerThan(current) ? latest : null;
+        notes = release != null || current.equals(latest.version) ? latest.notes : "";
+    }
 
     // The bridge exposes commands only. In particular it cannot accept a file, hash, URI or intent.
     @JavascriptInterface public String state() { return snapshot; }
@@ -76,6 +81,7 @@ public final class AppUpdates {
         snapshot = "{\"current\":" + JSONObject.quote(current) +
             ",\"phase\":" + JSONObject.quote(phase) +
             ",\"version\":" + JSONObject.quote(release == null ? "" : release.version) +
+            ",\"notes\":" + JSONObject.quote(notes) +
             ",\"bytes\":" + (release == null ? 0 : release.size) +
             ",\"percent\":" + percent + ",\"checked\":" + prefs.getLong("checked", 0) + "}";
         if (host != null && host.page != null)
@@ -112,7 +118,7 @@ public final class AppUpdates {
                 main.post(() -> {
                     prefs.edit().putString("release", latest.cache())
                         .putLong("checked", System.currentTimeMillis()).apply();
-                    release = latest.newerThan(current) ? latest : null;
+                    select(latest);
                     publish(release == null ? "current" : "available");
                 });
             } catch (GitHubRelease.Invalid e) { main.post(() -> publish("invalidRelease")); }
@@ -265,7 +271,7 @@ public final class AppUpdates {
         }
         confirmation = null;
         sessionId = -1;
-        if (status == PackageInstaller.STATUS_SUCCESS) { release = null; publish("current"); }
+        if (status == PackageInstaller.STATUS_SUCCESS) { release = null; notes = ""; publish("current"); }
         else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) publish("available");
         else if (status == PackageInstaller.STATUS_FAILURE_STORAGE) publish("storage");
         else if (status == PackageInstaller.STATUS_FAILURE_BLOCKED) publish("denied");

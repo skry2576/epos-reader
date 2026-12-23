@@ -35,6 +35,29 @@ final class UpdateRules {
         Method newer = method(release, "newerThan", String.class);
         Method redirect = method(release, "allowedRedirect", String.class);
         Object candidate = parse.invoke(null, JSON);
+        Method cache = method(release, "cache");
+        Method restore = method(release, "restore", String.class);
+        Field notes = release.getDeclaredField("notes");
+        notes.setAccessible(true);
+        String body = "## Что нового\n\n- Список изменений\n- Удобная полка";
+        String withNotes = new org.json.JSONObject(JSON).put("body", body).toString();
+        Object item = parse.invoke(null, withNotes);
+        Object restored = restore.invoke(null, cache.invoke(item));
+        if (!body.equals(notes.get(item)) || !body.equals(notes.get(restored)))
+            throw new AssertionError("Description cache");
+        Object legacy = restore.invoke(null, "1.10.0 3 sha256:" + DIGEST);
+        if (!"".equals(notes.get(candidate)) || !"".equals(notes.get(legacy)))
+            throw new AssertionError("Legacy release");
+        for (Object bad : new Object[]{org.json.JSONObject.NULL, false, 42}) {
+            Object noText = parse.invoke(null, new org.json.JSONObject(JSON).put("body", bad).toString());
+            if (!"".equals(notes.get(noText))) throw new AssertionError("Non-text notes");
+        }
+        String longText = new String(new char[11999]).replace('\0','а') + "📖 много страниц";
+        Object bounded = parse.invoke(null, new org.json.JSONObject(JSON).put("body",longText).toString());
+        String clipped = (String)notes.get(bounded);
+        if (clipped.length()!=12000 || !clipped.endsWith("а…") ||
+                !clipped.equals(notes.get(restore.invoke(null, cache.invoke(bounded)))))
+            throw new AssertionError("Truncated notes");
         for (String v : new String[]{"1.9.9","1.0.42","0.22.1"})
             if (!((boolean)newer.invoke(candidate, v))) throw new AssertionError("Upgrade " + v);
         for (String v : new String[]{"1.10.0","1.10.1","2.0.0","1.0-beta"})

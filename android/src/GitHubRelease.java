@@ -15,19 +15,24 @@ final class GitHubRelease {
     private static final String PART = "(?:0|[1-9][0-9]{0,8})";
     private static final String VERSION = PART + "\\." + PART + "\\." + PART;
     private static final long MAX_SIZE = 256L * 1024 * 1024;
+    private static final int MAX_NOTES = 12000;
 
-    final String version, digest;
+    final String version, digest, notes;
     final long size;
 
     static final class Invalid extends IOException {}
     interface Progress { void report(int percent) throws IOException; }
 
-    private GitHubRelease(String version, long size, String digest) throws Invalid {
+    private GitHubRelease(String version, long size, String digest, String body) throws Invalid {
         if (!version.matches(VERSION) || size <= 0 || size > MAX_SIZE ||
                 !digest.matches("sha256:[a-f0-9]{64}")) throw new Invalid();
         this.version = version;
         this.size = size;
         this.digest = digest;
+        int end = Math.min(MAX_NOTES, body.length());
+        if (end > 0 && Character.isHighSurrogate(body.charAt(end - 1))) end--;
+        notes = body.substring(0, end).replaceAll("[\\p{Cntrl}&&[^\\n\\r\\t]]", "").trim()
+            + (end < body.length() ? "…" : "");
     }
 
     boolean newerThan(String current) {
@@ -55,7 +60,9 @@ final class GitHubRelease {
             for (int i = 0; i < files.length(); i++) {
                 JSONObject file = files.getJSONObject(i);
                 if (!("Epos-" + version + ".apk").equals(file.optString("name"))) continue;
-                GitHubRelease release = new GitHubRelease(version, file.getLong("size"), file.getString("digest"));
+                Object body = data.opt("body");
+                GitHubRelease release = new GitHubRelease(version, file.getLong("size"), file.getString("digest"),
+                    body instanceof String ? (String)body : "");
                 if (!"uploaded".equals(file.getString("state")) ||
                     !release.url().equals(file.getString("browser_download_url"))) throw new Invalid();
                 return release;
@@ -64,13 +71,13 @@ final class GitHubRelease {
         throw new Invalid();
     }
 
-    // Cache only the validated version, size and checksum, never release notes or redirect tokens.
-    String cache() { return version + " " + size + " " + digest; }
+    // Keep the description with its exact release. Version 1.8.0 stored only the first three fields.
+    String cache() { return version + " " + size + " " + digest + " " + notes; }
 
     static GitHubRelease restore(String record) throws Invalid {
-        String[] parts = record.split(" ");
-        if (parts.length != 3) throw new Invalid();
-        try { return new GitHubRelease(parts[0], Long.parseLong(parts[1]), parts[2]); }
+        String[] parts = record.split(" ", 4);
+        if (parts.length < 3) throw new Invalid();
+        try { return new GitHubRelease(parts[0], Long.parseLong(parts[1]), parts[2], parts.length == 4 ? parts[3] : ""); }
         catch (NumberFormatException e) { throw new Invalid(); }
     }
 

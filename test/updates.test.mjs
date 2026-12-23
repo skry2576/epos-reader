@@ -26,6 +26,50 @@ test('На главной предлагается одна кнопка для 
  updateAction('update-install')
  assert.deepEqual(calls,['install'])
 })
+test('Что нового открывает текст нужного релиза в читалке и не начинает загрузку',t=>{
+ const notes='# Эпос 1.8.0\r\n[Скачать APK](https://example.org/app.apk)\r\n## Что нового\r\n- **Новая полка**\r\n- Описание [релиза](https://example.org/)\r\n## Установка\r\nПодробности установки\r\n**SHA-256**'
+ const calls=phone(t,{...latest,notes})
+ const banner=updateBanner()
+ assert.match(banner,/Что нового/)
+ assert.doesNotMatch(banner,/Новая полка|href/)
+ let dialog=''
+ updateAction('updates',(_,html)=>{dialog=html})
+ assert.match(dialog,/Что нового/)
+ assert.match(dialog,/<ul><li>Новая полка<\/li><li>Описание релиза<\/li><\/ul>/)
+ assert.doesNotMatch(dialog,/Подробности установки|https:|SHA-256|Скачать APK|<a\b/)
+ assert.ok(dialog.indexOf('Новая полка')<dialog.indexOf('data-act="update-install"'))
+ assert.deepEqual(calls,[])
+})
+test('Описание из GitHub не создаёт ссылок, изображений или команд в WebView',()=>{
+ const notes='## Что нового\n- <button data-act="update-install">X</button>\n- <img src=x onerror="alert(1)">\n- [Текст](javascript:bad)\n- ![image](https://example.org/a)'
+ const html=updateView({...latest,notes},true)
+ assert.doesNotMatch(html,/<img|<a\b|javascript:|https:|<script/)
+ assert.match(html,/&lt;button/)
+ assert.equal((html.match(/data-act="update-install"/g)||[]).length,1)
+})
+test('Поддерживаются предыдущие описания Эпоса, обычный текст и пустые заметки',()=>{
+ const legacy='# Эпос 1.8.0 для Android\n[Скачать](https://example.org)\nУстановите поверх прежней.\n## Обновления прямо в Эпосе\n- Проверка при запуске\n**SHA-256**\nконтрольная сумма'
+ const html=updateView({...latest,notes:legacy},true)
+ assert.match(html,/<li>Проверка при запуске<\/li>/)
+ assert.doesNotMatch(html,/Скачать|Установите поверх|контрольная сумма|SHA-256/)
+ assert.match(updateView({...latest,notes:'Исправили поиск.'},true),/<p>Исправили поиск\.<\/p>/)
+ for(const notes of [undefined,null,'  ','## Что нового\n\n## Установка\n[Скачать APK](https://example.org)']){
+   const detail=updateView({...latest,notes},true)
+   assert.match(detail,/пока нет описания/)
+   assert.match(detail,/data-act="update-install"/)
+ }
+})
+test('Кэш описания читается без сети и для текущей версии, без повторного обновления',()=>{
+ const notes='- Можно открыть книгу офлайн'
+ const cached=updateView({...latest,phase:'offline',notes},true)
+ assert.match(cached,/Можно открыть книгу офлайн/)
+ assert.match(cached,/Не удалось связаться/)
+ const current={...latest,current:latest.version,version:'',phase:'current',notes}
+ assert.equal(updateView(current),'')
+ const html=updateView(current,true)
+ assert.match(html,/Можно открыть книгу офлайн/)
+ assert.doesNotMatch(html,/update-install|Загрузка начнётся/)
+})
 test('Актуальная версия и сбой сети не занимают место на главной, проверка доступна вручную',t=>{
  const s={...latest,version:'',phase:'current'}
  const calls=phone(t,s)

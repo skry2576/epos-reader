@@ -43,11 +43,19 @@ svg{flex-shrink:0}
 .update-info{display:grid;gap:2px;min-width:0;flex:1;text-align:left;padding:2px 0}
 .update-info strong{font-size:14px;font-weight:600}
 .update-info span,.update-note{font-size:13px;line-height:1.45;color:var(--sub)}
+.update-info .update-preview{display:flex;align-items:center;gap:2px;color:var(--rust);font-weight:550}
 .update-row .textlink{padding:10px 0}
 .update-now{background:var(--rust);color:var(--paper);border-radius:12px;padding:11px 14px;min-height:44px;font-size:14px;font-weight:600}
 .update-row progress,.update-description progress{width:100%;height:5px;accent-color:var(--rust);border:none}
 .update-description progress{display:block;margin:-6px 0 15px}
 .update-description h3{margin-bottom:8px;letter-spacing:-.01em}
+.release-notes{border-top:1px solid var(--line);padding:16px 0 0;margin-bottom:21px;overflow-wrap:anywhere}
+.release-notes h4{font-size:16px;font-weight:600;margin:0 0 10px}
+.release-notes ul{padding-left:20px;margin:0}
+.release-notes li{padding-left:3px;line-height:1.5}
+.release-notes li+li{margin-top:9px}
+.release-notes li::marker{color:var(--rust)}
+.release-notes ul+p{margin-top:12px}
 .update-note{margin:19px 0 4px}
 .ib{height:43px;width:43px;flex:none;justify-content:center;border-radius:50%}
 .circle{background:var(--surface)}
