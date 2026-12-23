@@ -620,6 +620,36 @@ public final class ReaderTest extends Instrumentation {
         results.append("\n").append(js("document.querySelector('#bookname').innerText"));
     }
 
+    private void firstOpen() throws Exception {
+        if (mode.equals("firstshare")) {
+            until("incoming book list has priority","document.querySelector('#transfer-text')?.value.includes('Проверка передачи')"
+                + " && !document.querySelector('#installed-notes') && EposUpdates.pendingNotesVersion()!==''",8);
+            button("close");
+        }
+        if (!mode.equals("firstquiet")) {
+            until("installed release opens automatically","document.querySelector('[role=dialog][aria-label=\"Что нового\"] #installed-notes li')"
+                + " && document.querySelector('#installed-notes h4').textContent.includes(JSON.parse(EposUpdates.state()).current)"
+                + " && !document.querySelector('#installed-notes [data-act=update-install]')",10);
+            until("marked seen before dismissing","EposUpdates.pendingNotesVersion()===''",5);
+            SystemClock.sleep(450);
+            if (mode.equals("firstleave")) return;
+            if (mode.equals("firstshare")) runOnMainSync(() -> activity.onBackPressed());
+            else {
+                captureReader("update-first");
+                js("document.querySelector('#installed-notes .primary').click()");
+            }
+        }
+        until("home unobstructed","!document.querySelector('#overlay > *') && !document.querySelector('#main').inert"
+            + " && EposUpdates.pendingNotesVersion()===''",6);
+        js("document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('epos-update'))");
+        SystemClock.sleep(650);
+        until("no repeated announcement","!document.querySelector('#installed-notes') && !history.state?.sheet",4);
+        button("updates");
+        until("notes can be reopened manually","document.querySelector('#update-details .release-notes li')",6);
+        button("close");
+        until("manual close does not repeat","!document.querySelector('#overlay > *')",6);
+    }
+
     private void notes() throws Exception {
         if (mode.equals("updatenotesrefresh")) {
             js("window.previousCheck=updateState().checked");
@@ -702,6 +732,8 @@ public final class ReaderTest extends Instrumentation {
         try {
             Intent intent=new Intent(Intent.ACTION_MAIN).setClassName("ru.epos.reader","ru.epos.reader.MainActivity")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (mode.equals("firstshare")) intent.setAction(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT,"Проверка передачи");
             activity=startActivitySync(intent);
             for (int i=0; i<180 && view==null; i++) {
                 runOnMainSync(() -> view=find(activity.getWindow().getDecorView()));
@@ -710,6 +742,8 @@ public final class ReaderTest extends Instrumentation {
             if (view==null) throw new AssertionError("Missing embedded reader");
             until("startup", "document.querySelector('#tabs [data-id=search]')",45);
             if (mode.equals("import")) upload();
+            else if (mode.equals("firstquiet") || mode.equals("firstshow") ||
+                     mode.equals("firstleave") || mode.equals("firstshare")) firstOpen();
             else if (mode.equals("updaterules")) {
                 UpdateRules.run(getTargetContext());
                 results.append("\nOK descriptions, cache, version order, release assets, redirects, size and SHA-256");

@@ -36,7 +36,11 @@ final class GitHubRelease {
     }
 
     boolean newerThan(String current) {
-        if (current == null || !current.matches(VERSION)) return false;
+        return isUpgrade(version, current);
+    }
+
+    static boolean isUpgrade(String version, String current) {
+        if (version == null || !version.matches(VERSION) || current == null || !current.matches(VERSION)) return false;
         String[] a = version.split("\\."), b = current.split("\\.");
         for (int i = 0; i < a.length; i++) {
             int order = Integer.compare(Integer.parseInt(a[i]), Integer.parseInt(b[i]));

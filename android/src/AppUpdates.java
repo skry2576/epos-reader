@@ -45,12 +45,19 @@ public final class AppUpdates {
         try { current = pm.getPackageInfo(app.getPackageName(), 0).versionName; }
         catch (PackageManager.NameNotFoundException e) { throw new IllegalStateException(e); }
         prefs = app.getSharedPreferences("app-updates", Context.MODE_PRIVATE);
-        if (current.equals(prefs.getString("installed", ""))) {
+        String previous = prefs.getString("installed", "");
+        if (current.equals(previous)) {
             try {
                 select(GitHubRelease.restore(prefs.getString("release", "")));
                 phase = release == null ? "current" : "available";
             } catch (GitHubRelease.Invalid ignored) {}
-        } else prefs.edit().clear().putString("installed", current).apply();
+        } else {
+            // Pre-1.8 versions left a runtime marker but had no update preferences.
+            // This runs before RuntimeHost unpacks the current APK, including in a receiver.
+            boolean upgraded = previous.isEmpty() ? new File(app.getFilesDir(), "reader/.installed").isFile()
+                : GitHubRelease.isUpgrade(current, previous);
+            prefs.edit().clear().putString("installed", current).putBoolean("announce", upgraded).apply();
+        }
         worker.execute(() -> temporary().delete());
         publish(phase);
     }
@@ -64,6 +71,12 @@ public final class AppUpdates {
 
     // The bridge exposes commands only. In particular it cannot accept a file, hash, URI or intent.
     @JavascriptInterface public String state() { return snapshot; }
+    @JavascriptInterface public String pendingNotesVersion() {
+        return prefs.getBoolean("announce", false) ? current : "";
+    }
+    @JavascriptInterface public void notesShown() {
+        prefs.edit().remove("announce").apply();
+    }
     @JavascriptInterface public void check() { main.post(() -> refresh(true)); }
     @JavascriptInterface public void install() { main.post(this::request); }
     @JavascriptInterface public void cancel() {

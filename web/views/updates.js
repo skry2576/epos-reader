@@ -1,4 +1,5 @@
 import {$,button,h,icon} from '../lib/ui.js'
+import {releaseVersion,releaseNotes} from '../data/release.js'
 
 const messages={
  checking:'Проверяю GitHub…',
@@ -16,7 +17,7 @@ const messages={
 }
 
 // Only the text of the release belongs in the reader. Never render remote HTML or links.
-function whatsNew(body,available){
+function whatsNew(body,available,title='Что нового'){
  const lines=typeof body==='string'?body.split(/\r\n?|\n/).map(line=>line.trim()):[]
  let start=lines.findIndex(line=>/^#{1,2}\s+(?:что нового|изменения|what['’]s new)\s*$/i.test(line))
  if(start<0&&/^# Эпос /.test(lines[0]))start=lines.findIndex(line=>/^##\s/.test(line))
@@ -40,7 +41,7 @@ function whatsNew(body,available){
  if(list)content.push('</ul>')
  if(!content.length&&!available)return ''
  return `<section class="release-notes" aria-labelledby="changes-title">
-   <h4 id="changes-title">Что нового</h4>
+   <h4 id="changes-title">${h(title)}</h4>
    ${content.join('')||'<p>Для этой версии пока нет описания.</p>'}
  </section>`
 }
@@ -66,7 +67,7 @@ export function updateView(s,details=false){
     <p role="status">${phase==='available'?'Сейчас у вас Эпос '+h(current):h(message||'Проверка доступна при подключении к интернету.')}</p>
     ${progress}
     ${downloading?primary:''}
-    ${whatsNew(s.notes,version)}
+    ${whatsNew(s.notes||(!version&&current===releaseVersion?releaseNotes:''),version)}
     ${downloading?'':primary}
     ${busy?'':'<button class="'+(version?'secondary':'primary')+'" data-act="update-check">Проверить обновления</button>'}
     <div class="update-note">Эпос проверяет GitHub при открытии раз в 6 часов.${version&&!busy?' Загрузка начнётся только после нажатия «Обновить».':''}${last?'<br>Последняя проверка — '+h(last):''}</div>
@@ -74,6 +75,17 @@ export function updateView(s,details=false){
 }
 
 const bridge=()=>globalThis.EposUpdates
+export function showInstalledNotes(sheet){
+ const api=bridge()
+ if(api?.pendingNotesVersion?.()!==releaseVersion)return
+ // A newer GitHub release can arrive while this sheet is open. Keep its content independent.
+ sheet('Что нового',`<div id="installed-notes">
+   ${whatsNew(releaseNotes,false,'Эпос '+releaseVersion)}
+   <button class="primary" data-act="close">Понятно</button>
+ </div>`)
+ api.notesShown()
+}
+
 export function updateControls(){
  return bridge()?button('updates','Обновления','updates'):''
 }

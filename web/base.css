@@ -56,6 +56,9 @@ svg{flex-shrink:0}
 .release-notes li+li{margin-top:9px}
 .release-notes li::marker{color:var(--rust)}
 .release-notes ul+p{margin-top:12px}
+#installed-notes .release-notes{border:0;padding:0;margin-bottom:24px}
+#installed-notes h4{color:var(--rust);font-size:14px;margin-bottom:15px}
+#installed-notes .primary{margin-bottom:0}
 .update-note{margin:19px 0 4px}
 .ib{height:43px;width:43px;flex:none;justify-content:center;border-radius:50%}
 .circle{background:var(--surface)}

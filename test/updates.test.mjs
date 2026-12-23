@@ -1,7 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {updateView,updateControls,updateBanner,updateAction} from '../web/views/updates.js'
+import {updateView,updateControls,updateBanner,updateAction,showInstalledNotes} from '../web/views/updates.js'
+import {releaseVersion,releaseNotes} from '../web/data/release.js'
 
 const latest={current:'1.7.0',version:'1.8.0',bytes:82957627,phase:'available',checked:1000}
 const phone=(t,state=latest)=>{
@@ -15,6 +16,48 @@ test('В браузере нет команды установки и обращ
  assert.equal(updateControls(),'')
  assert.equal(updateBanner(),'')
  assert.doesNotThrow(()=>updateAction('update-install'))
+ showInstalledNotes(()=>assert.fail('В браузере не должно открываться окно обновления'))
+})
+test('После обновления видны только изменения установленной версии, один раз и без запросов',t=>{
+ const calls=phone(t,{...latest,version:'5.1.1',notes:'Будущий релиз'})
+ let pending=releaseVersion
+ globalThis.EposUpdates.pendingNotesVersion=()=>pending
+ globalThis.EposUpdates.notesShown=()=>{calls.push('seen');pending=''}
+ const show=(title,html)=>{
+   calls.push('shown')
+   assert.equal(title,'Что нового')
+   assert.ok(html.includes('Эпос '+releaseVersion))
+   assert.match(html,/data-act="close">Понятно/)
+   assert.ok(html.includes(releaseNotes.split('\n')[0].slice(2)))
+   assert.doesNotMatch(html,/update-install|update-check|update-details|Будущий релиз|href=/)
+ }
+ showInstalledNotes(show)
+ showInstalledNotes(show)
+ assert.deepEqual(calls,['shown','seen'])
+})
+test('На чистой установке, при несовпадении версии и без поддержки в Android нет автопоказа',t=>{
+ const calls=phone(t)
+ const unexpected=()=>assert.fail('Неожиданный показ окна')
+ showInstalledNotes(unexpected)
+ for(const version of ['','0.0.1']){
+   globalThis.EposUpdates.pendingNotesVersion=()=>version
+   showInstalledNotes(unexpected)
+ }
+ assert.deepEqual(calls,[])
+})
+test('Неудачная отрисовка не отмечает окно просмотренным',t=>{
+ const calls=phone(t)
+ globalThis.EposUpdates.pendingNotesVersion=()=>releaseVersion
+ globalThis.EposUpdates.notesShown=()=>calls.push('seen')
+ assert.throws(()=>showInstalledNotes(()=>{throw Error('render')}),/render/)
+ assert.deepEqual(calls,[])
+})
+test('Встроенное описание доступно вручную без сети и не подменяет описание другой версии',()=>{
+ const offline={current:releaseVersion,version:'',phase:'offline',notes:''}
+ const first=releaseNotes.split('\n')[0].slice(2)
+ assert.ok(updateView(offline,true).includes(first))
+ assert.ok(!updateView({...offline,version:'9.0.0'},true).includes(first))
+ assert.ok(!updateView({...offline,current:'1.6.0'},true).includes(first))
 })
 test('На главной предлагается одна кнопка для новой версии, без загрузки до нажатия',t=>{
  const calls=phone(t)
@@ -112,6 +155,9 @@ test('После отказа и повреждения файла доступ�
 test('Версия сборки совпадает с версией пакета, модуль доступен офлайн',()=>{
  const file=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
  const version=JSON.parse(file('package.json')).version
+ assert.equal(releaseVersion,version)
+ assert.ok(releaseNotes.trim().startsWith('- '))
+ assert.match(file('web/sw.js'),/\/data\/release\.js/)
  assert.ok(file('android/AndroidManifest.xml').includes('android:versionName="'+version+'"'))
  assert.equal(JSON.parse(file('package-lock.json')).packages[''].version,version)
  assert.match(file('web/sw.js'),/\/views\/updates\.js/)

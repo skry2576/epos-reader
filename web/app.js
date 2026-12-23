@@ -3,7 +3,7 @@ import {startStore,state,savePrefs,getBook,importFile,loadChapters,addBook,remov
 import {nav,home,marks,collection,detail} from './views/shelf.js'
 import {createTransfer} from './views/transfer.js'
 import {createReader} from './views/reader.js'
-import {refreshUpdate,updateAction} from './views/updates.js'
+import {refreshUpdate,updateAction,showInstalledNotes} from './views/updates.js'
 import {showSearch,searchView,searchState,setQuery,sourcesList,preferredFormat,variants,languageChoices,downloadOptions} from './views/search.js'
 import {exportFile} from './lib/export.js'
 import {fileAccept,extension,readableBytes} from './lib/formats.js'
@@ -49,6 +49,13 @@ function incoming(){
 }
 window.addEventListener('epos-share',()=>{if(ready)incoming()})
 window.addEventListener('epos-update',refreshUpdate)
+let checkInstalledNotes=true
+function announceIfReady(){
+ if(!checkInstalledNotes||!ready||document.hidden||reader||job||overlay.childElementCount)return
+ checkInstalledNotes=false
+ showInstalledNotes(sheet)
+}
+document.addEventListener('visibilitychange',announceIfReady)
 let detailsRequest
 function hide(){
  transfer.reset()
@@ -181,6 +188,7 @@ function route(dest){
  draw(changed||restore||selectedPart)
  if(restore&&!selectedPart)main.scrollTop=scroll
  if(changed&&tab==='search'&&!selectedPart)$('#query').focus({preventScroll:true})
+ announceIfReady()
 }
 function waiting(message){
  sheet('Загрузка',`<p role="status" id="loading">${h(message)}</p><button class="secondary" data-act="close">Отменить</button>`)
@@ -447,6 +455,7 @@ async function boot(){
    else if(incoming()){ /* Show the Android share request before restoring a reader. */ }
    else if(query){$('#query').value=query;setQuery(query,true)}
    else if(dest.reader&&getBook(dest.reader))await open(getBook(dest.reader),null,false,true)
+   announceIfReady()
    if(!globalThis.EposAndroid&&'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{})
  }catch(err){
    console.error(err)
