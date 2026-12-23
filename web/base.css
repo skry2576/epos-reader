@@ -39,6 +39,16 @@ svg{flex-shrink:0}
 [data-theme=dark] .brand img{filter:brightness(1.7)}
 .brand strong{font:600 29px/1 var(--literary);letter-spacing:-.055em}
 .brand{padding-top:10px;padding-bottom:17px}
+.update-row{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:10px 13px;background:var(--surface);border-radius:16px}
+.update-info{display:grid;gap:2px;min-width:0;flex:1;text-align:left;padding:2px 0}
+.update-info strong{font-size:14px;font-weight:600}
+.update-info span,.update-note{font-size:13px;line-height:1.45;color:var(--sub)}
+.update-row .textlink{padding:10px 0}
+.update-now{background:var(--rust);color:var(--paper);border-radius:12px;padding:11px 14px;min-height:44px;font-size:14px;font-weight:600}
+.update-row progress,.update-description progress{width:100%;height:5px;accent-color:var(--rust);border:none}
+.update-description progress{display:block;margin:-6px 0 15px}
+.update-description h3{margin-bottom:8px;letter-spacing:-.01em}
+.update-note{margin:19px 0 4px}
 .ib{height:43px;width:43px;flex:none;justify-content:center;border-radius:50%}
 .circle{background:var(--surface)}
 .bar .circle{width:40px;height:40px}

@@ -3,6 +3,7 @@ import {state,library,getBook,labels,readable,saved,knownChapters,downloads} fro
 import {isList,displayStatus} from '../lib/transfer.js'
 import {languages,isTorrent} from '../lib/rank.js'
 import {writerLabel} from '../data/subjects.js'
+import {updateControls,updateBanner} from './updates.js'
 const isScan=b=>b.readUrl?.toLowerCase().endsWith('_djvu.txt')||b.source==='iatorrent'&&b.format==='txt'
 
 export const sections = {home:['Главная','home'], search:['Поиск','search'],library:['Библиотека','shelf'],marks:['Закладки','pin']}
@@ -23,7 +24,7 @@ export function row(b,search=false,volume) {
  </div>`
 }
 export function home() {
- const bar=`<header class="bar brand"><div><img src="/assets/mark.svg" width="30" height="30" alt=""><strong>Эпос</strong></div><div>${controls()}</div></header>`
+ const bar=`<header class="bar brand"><div><img src="/assets/mark.svg" width="30" height="30" alt=""><strong>Эпос</strong></div><div>${updateControls()}${controls()}</div></header>${updateBanner()}`
  if(!state.library.length)return `${bar}<section class="welcome">
  <h1>Что будем<br>читать?</h1>
  <button class="find" data-act="tab" data-id="search">${icon('search',22)} Название, автор или ISBN</button>

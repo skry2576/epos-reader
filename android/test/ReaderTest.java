@@ -57,6 +57,7 @@ public final class ReaderTest extends Instrumentation {
             SystemClock.sleep(180);
         }
         String screen=js("document.body?.innerText?.slice(0,420)");
+        if (mode.startsWith("update")) screen+=" "+js("window.EposUpdates?.state()");
         if (mode.startsWith("flibusta")) screen+=" "+js("[document.querySelector('#page-count')?.textContent,JSON.parse(localStorage['epos.state']).progress['flibusta-270213'],document.querySelector('.detail .eyebrow')?.textContent,document.querySelector('#toast')?.textContent]");
         if ((mode.equals("collection") || mode.equals("results") || mode.equals("sources")) && "true".equals(js("!!document.querySelector('[data-act=sources]')"))) {
             js("document.querySelector('[data-act=sources]').click()");
@@ -619,6 +620,51 @@ public final class ReaderTest extends Instrumentation {
         results.append("\n").append(js("document.querySelector('#bookname').innerText"));
     }
 
+    private void updates() throws Exception {
+        until("updates available from Home", "window.EposUpdates && document.querySelector('[data-act=updates]')",8);
+        js("window.updateState=()=>JSON.parse(EposUpdates.state())");
+        until("automatic check finished","!['idle','checking'].includes(updateState().phase)",32);
+        results.append("\n").append(js("updateState()"));
+        if (mode.equals("updateoffline")) {
+            button("updates");
+            button("update-check");
+            until("offline failure is contained","updateState().phase==='offline' && document.querySelector('#update-details').innerText.includes('GitHub')",30);
+            button("close");
+            until("home still usable","!document.querySelector('#update-details') && document.querySelector('#tabs')",6);
+            return;
+        }
+        if (mode.equals("updatecurrent")) {
+            button("updates");
+            until("no obsolete update offered","!document.querySelector('[data-act=update-install]') && document.querySelector('#update-details').innerText.includes('последняя версия')",5);
+            js("window.lastCheck=updateState().checked");
+            button("update-check");
+            until("manual refresh bypasses cache","updateState().phase==='current' && updateState().checked>lastCheck",36);
+            return;
+        }
+        until("new release found","updateState().version && document.querySelector('#app-update [data-act=update-install]')",6);
+        if (mode.equals("updateavailable")) {
+            button("updates");
+            until("update details","document.querySelector('#update-details').innerText.includes(updateState().version) && document.querySelector('#update-details [data-act=update-install]')",5);
+            return;
+        }
+        if (!Build.PRODUCT.startsWith("sdk_") || !"ranchu".equals(Build.HARDWARE))
+            throw new AssertionError("Use a disposable SDK emulator only");
+        button("update-install");
+        if (mode.equals("updatedeny")) {
+            until("denial leaves library usable","updateState().phase==='denied' && document.querySelector('#app-update [data-act=update-install]')",120);
+            return;
+        }
+        until("download starts after permission","updateState().phase==='downloading' && document.querySelector('#app-update progress')",120);
+        if (mode.equals("updatecancel")) {
+            button("update-cancel");
+            until("cancel before installing","updateState().phase==='available' && !document.querySelector('#app-update progress')",8);
+            return;
+        }
+        until("downloaded and verified","['installing','installFailed','downloadFailed','invalidFile','storage'].includes(updateState().phase)",150);
+        until("Android install prompt","updateState().phase==='installing'",5);
+        until("cancel installer to return","updateState().phase==='available' && document.querySelector('#app-update [data-act=update-install]')",100);
+    }
+
     @Override public void onStart() {
         Bundle report=new Bundle();
         try {
@@ -632,6 +678,12 @@ public final class ReaderTest extends Instrumentation {
             if (view==null) throw new AssertionError("Missing embedded reader");
             until("startup", "document.querySelector('#tabs [data-id=search]')",45);
             if (mode.equals("import")) upload();
+            else if (mode.equals("updaterules")) {
+                UpdateRules.run(getTargetContext());
+                results.append("\nOK version order, release assets, redirects, size and SHA-256");
+            }
+            else if (mode.equals("updateavailable") || mode.equals("updatecurrent") || mode.equals("updateoffline") ||
+                     mode.equals("updatedeny") || mode.equals("updatecancel") || mode.equals("updateprompt")) updates();
             else if (mode.equals("share")) sharedBooks();
             else if (mode.equals("mixed")) mixedTransfer();
             else if (mode.equals("folder")){transferMenu();pick("folder");}

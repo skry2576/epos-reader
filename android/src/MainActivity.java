@@ -20,6 +20,7 @@ public final class MainActivity extends Activity {
     private TextView splash;
     WebView page;
     private BookFiles files;
+    private AppUpdates updates;
     private ValueCallback<Uri[]> chooser;
     private CancellationSignal scan;
     private File draft;
@@ -30,6 +31,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        updates = AppUpdates.get(this);
         if (state == null) receiveShare(getIntent());
         debug = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         root = new FrameLayout(this);
@@ -155,6 +157,7 @@ public final class MainActivity extends Activity {
         s.setTextZoom(100);
         files = new BookFiles(this);
         page.addJavascriptInterface(files, "EposAndroid");
+        page.addJavascriptInterface(updates, "EposUpdates");
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri url = req.getUrl();
@@ -252,6 +255,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int code, Intent data) {
         super.onActivityResult(request, code, data);
+        if (request == AppUpdates.PERMISSION) { updates.permissionReturned(); return; }
         Uri uri = code == RESULT_OK && data != null ? data.getData() : null;
         if (request == OPEN && chooser != null) {
             ValueCallback<Uri[]> output = chooser;
@@ -319,11 +323,13 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        updates.pause(this);
         if (page != null) page.onPause();
         super.onPause();
     }
     @Override protected void onResume() {
         super.onResume();
+        updates.resume(this);
         if (page != null) page.onResume();
     }
     @Override protected void onDestroy() {
@@ -333,6 +339,7 @@ public final class MainActivity extends Activity {
         if (page != null) {
             root.removeView(page);
             page.removeJavascriptInterface("EposAndroid");
+            page.removeJavascriptInterface("EposUpdates");
             page.destroy();
             page = null;
         }

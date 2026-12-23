@@ -1,13 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="ru.epos.reader" android:versionCode="10" android:versionName="1.7.0">
+    package="ru.epos.reader" android:versionCode="11" android:versionName="1.8.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application android:label="Эпос" android:icon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme" android:extractNativeLibs="true"
         android:hardwareAccelerated="true" android:allowBackup="false"
         android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config"
         android:enableOnBackInvokedCallback="false" android:supportsRtl="true">
+        <receiver android:name=".AppUpdates$Result" android:exported="false"/>
         <activity android:name=".MainActivity" android:exported="true"
             android:launchMode="singleTop" android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|uiMode">

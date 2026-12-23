@@ -3,6 +3,7 @@ import {startStore,state,savePrefs,getBook,importFile,loadChapters,addBook,remov
 import {nav,home,marks,collection,detail} from './views/shelf.js'
 import {createTransfer} from './views/transfer.js'
 import {createReader} from './views/reader.js'
+import {refreshUpdate,updateAction} from './views/updates.js'
 import {showSearch,searchView,searchState,setQuery,sourcesList,preferredFormat,variants,languageChoices,downloadOptions} from './views/search.js'
 import {exportFile} from './lib/export.js'
 import {fileAccept,extension,readableBytes} from './lib/formats.js'
@@ -47,6 +48,7 @@ function incoming(){
  return true
 }
 window.addEventListener('epos-share',()=>{if(ready)incoming()})
+window.addEventListener('epos-update',refreshUpdate)
 let detailsRequest
 function hide(){
  transfer.reset()
@@ -285,6 +287,7 @@ async function act(btn){
  const {act:a,id}=btn.dataset
  const book=getBook(id)
  if(a.startsWith('transfer'))return transfer.act(a,id)
+ if(a==='updates'||a.startsWith('update-'))return updateAction(a,sheet)
  if(a==='lookup'&&book)return visit({tab:'search',partQuery:book.title.slice(0,100)})
  if(a.startsWith('export-'))return sendFile(book,a.slice(7))
  switch(a){
